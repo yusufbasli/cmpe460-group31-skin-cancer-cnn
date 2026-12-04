@@ -191,10 +191,10 @@ class ResultsSummarizer:
         b2 = axes[0].bar(x + w / 2, dense_vals, w, label="DenseNet121 (6.96M)", color="#dd6b20")
         axes[0].set_xticks(x)
         axes[0].set_xticklabels(labels, fontsize=8.5)
-        axes[0].set_ylim(0.55, 1.05)
+        axes[0].set_ylim(0.55, 1.12)
         axes[0].set_ylabel("Score")
         axes[0].set_title("Test Performance Across Both Datasets", fontweight="bold")
-        axes[0].legend(loc="lower right")
+        axes[0].legend(loc="upper center", ncol=2, frameon=True)
         axes[0].grid(axis="y", alpha=0.3)
         for bars in (b1, b2):
             for bar in bars:
