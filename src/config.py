@@ -14,7 +14,7 @@ class ExperimentConfig:
     dataset_name: str
     dataset_type: str  # "ham10000" or "imagefolder"
     data_dir: str
-    model_name: str  # "resnet50" or "densenet121"
+    model_name: str  # "convnext_tiny" or "densenet121"
     num_classes: int = 2
     image_size: int = 224
     batch_size: int = 32

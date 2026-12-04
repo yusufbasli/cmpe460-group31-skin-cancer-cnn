@@ -1,10 +1,10 @@
 {
-  "experiment_name": "yusuf_basli_ham10000_resnet50",
+  "experiment_name": "yusuf_basli_ham10000_convnext_tiny",
   "student_name": "Yusuf Basli",
   "dataset_name": "HAM10000",
   "dataset_type": "ham10000",
   "data_dir": "data/ham10000",
-  "model_name": "resnet50",
+  "model_name": "convnext_tiny",
   "num_classes": 7,
   "image_size": 224,
   "batch_size": 32,

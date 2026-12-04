@@ -10,7 +10,7 @@ class SkinCancerModelFactory:
     """Creates pretrained CNN models with custom classification heads."""
 
     SUPPORTED_MODELS = (
-        "resnet50",
+        "convnext_tiny",
         "densenet121",
     )
 
@@ -26,12 +26,12 @@ class SkinCancerModelFactory:
         """Instantiate a CNN architecture adapted to `num_classes`."""
         name = model_name.lower().strip()
 
-        if name == "resnet50":
-            weights = models.ResNet50_Weights.IMAGENET1K_V2 if pretrained else None
-            model = models.resnet50(weights=weights)
+        if name == "convnext_tiny":
+            weights = models.ConvNeXt_Tiny_Weights.IMAGENET1K_V1 if pretrained else None
+            model = models.convnext_tiny(weights=weights)
             cls._maybe_freeze(model, freeze_backbone)
-            in_features = model.fc.in_features
-            model.fc = nn.Sequential(
+            in_features = model.classifier[-1].in_features
+            model.classifier[-1] = nn.Sequential(
                 nn.Dropout(p=dropout),
                 nn.Linear(in_features, num_classes),
             )

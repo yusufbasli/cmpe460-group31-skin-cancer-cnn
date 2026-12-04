@@ -17,7 +17,7 @@
 ├── src/
 │   ├── config.py            # ExperimentConfig dataclass (JSON load/save)
 │   ├── dataset.py           # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder)
-│   ├── models.py            # SkinCancerModelFactory (ResNet50, DenseNet121)
+│   ├── models.py            # SkinCancerModelFactory (ConvNeXt-Tiny, DenseNet121)
 │   ├── trainer.py           # Trainer (AMP, AdamW, CosineAnnealingLR, weighted loss, early stopping)
 │   ├── evaluator.py         # Evaluator (Accuracy, Macro/Weighted F1, ROC-AUC, plots)
 │   └── utils.py             # Reproducibility, device selection, logging
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 - **Datasets:**
   1. [Skin Cancer MNIST: HAM10000](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) -> extract to `data/ham10000/`
   2. [Skin Cancer: Malignant vs. Benign](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) -> extract to `data/malignant_vs_benign/`
-- **Models:** `resnet50`, `densenet121`
+- **Models:** `convnext_tiny`, `densenet121`
 
 ---
 
@@ -52,7 +52,7 @@ pip install -r requirements.txt
 
 Run a single experiment:
 ```bash
-python main.py --config configs/yusuf_basli_malignant_benign_resnet50.json
+python main.py --config configs/yusuf_basli_malignant_benign_convnext_tiny.json
 ```
 
 Run all experiments for a student:

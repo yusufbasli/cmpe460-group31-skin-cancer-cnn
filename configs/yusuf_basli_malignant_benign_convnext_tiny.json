@@ -1,10 +1,10 @@
 {
-  "experiment_name": "yusuf_basli_malignant_benign_resnet50",
+  "experiment_name": "yusuf_basli_malignant_benign_convnext_tiny",
   "student_name": "Yusuf Basli",
   "dataset_name": "Skin Cancer Malignant vs. Benign (ISIC)",
   "dataset_type": "imagefolder",
   "data_dir": "data/malignant_vs_benign",
-  "model_name": "resnet50",
+  "model_name": "convnext_tiny",
   "num_classes": 2,
   "image_size": 224,
   "batch_size": 32,
