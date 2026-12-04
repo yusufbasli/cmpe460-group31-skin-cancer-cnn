@@ -204,7 +204,12 @@ class Evaluator:
 
     def _plot_confusion_matrix(self, cm: np.ndarray) -> None:
         row_sums = cm.sum(axis=1, keepdims=True)
-        cm_norm = np.divide(cm.astype(float), row_sums, where=row_sums != 0)
+        cm_norm = np.divide(
+            cm.astype(float),
+            row_sums,
+            out=np.zeros_like(cm, dtype=float),
+            where=row_sums != 0,
+        )
 
         fig_size = max(5.5, len(self.class_names) * 1.05)
         fig, ax = plt.subplots(figsize=(fig_size, fig_size * 0.85))
