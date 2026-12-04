@@ -12,19 +12,22 @@
 
 ```text
 31_cmpe460_project/
-├── main.py                  # CLI entry point (ExperimentRunner)
-├── requirements.txt         # Python dependencies
+├── main.py                      # CLI entry point (ExperimentRunner)
+├── requirements.txt             # Python dependencies
 ├── src/
-│   ├── config.py            # ExperimentConfig dataclass (JSON load/save)
-│   ├── dataset.py           # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder)
-│   ├── models.py            # SkinCancerModelFactory (ConvNeXt-Tiny, DenseNet121)
-│   ├── trainer.py           # Trainer (AMP, AdamW, CosineAnnealingLR, weighted loss, early stopping)
-│   ├── evaluator.py         # Evaluator (Accuracy, Macro/Weighted F1, ROC-AUC, plots)
-│   └── utils.py             # Reproducibility, device selection, logging
-├── configs/                 # Per-experiment JSON configuration files
+│   ├── config.py                # ExperimentConfig dataclass (JSON load/save)
+│   ├── dataset.py               # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder)
+│   ├── models.py                # SkinCancerModelFactory (ConvNeXt-Tiny, DenseNet121)
+│   ├── trainer.py               # Trainer (AMP, AdamW, CosineAnnealingLR, weighted loss, early stopping)
+│   ├── evaluator.py             # Evaluator (Accuracy, Macro/Weighted F1, ROC-AUC, plots)
+│   └── utils.py                 # Reproducibility, device selection, logging
+├── configs/                     # Per-experiment JSON configuration files
 ├── scripts/
-│   └── run_experiments.py   # Runs all configs matching a student prefix & builds summary table
-└── results/                 # Exported metrics.json, classification_report.txt, and figures
+│   ├── download_datasets.py     # Downloads & extracts public Kaggle datasets into data/
+│   ├── eda.py                   # Generates dataset stats, leakage checks, and EDA plots
+│   ├── run_experiments.py       # Runs all configs matching a student prefix
+│   └── summarize_results.py     # Measures Epoch-0 baseline & exports unified comparison plots
+└── results/                     # Exported metrics, reports, EDA, and 300 DPI figures
 ```
 
 > **Note:** `data/` and `checkpoints/` are excluded via `.gitignore` and must **not** be committed to GitHub or included in the final `.zip` submission.
@@ -42,29 +45,37 @@ pip install -r requirements.txt
 ## Yusuf Baslı's Experiments (`122200109`)
 
 - **Datasets:**
-  1. [Skin Cancer MNIST: HAM10000](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) -> extract to `data/ham10000/`
-  2. [Skin Cancer: Malignant vs. Benign](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) -> extract to `data/malignant_vs_benign/`
-- **Models:** `convnext_tiny`, `densenet121`
+  1. [Skin Cancer: Malignant vs. Benign (ISIC)](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) — 3,297 images, 2 classes (`benign`, `malignant`), 1.20:1 ratio
+  2. [Skin Cancer MNIST: HAM10000](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) — 10,015 images (7,470 unique lesions), 7 classes, 58.3:1 imbalance ratio, lesion-level `StratifiedGroupKFold` split (0 lesion overlap across train/val/test)
+- **Models:** `convnext_tiny` (27.8M params), `densenet121` (6.96M params)
+
+### Final Test Results
+
+| Model | Malignant vs. Benign (Acc / Macro F1 / ROC-AUC) | HAM10000 (Acc / Macro F1 / ROC-AUC) |
+| :--- | :---: | :---: |
+| **ConvNeXt-Tiny** | **0.9015 / 0.9006 / 0.9761** | **0.8386 / 0.6950 / 0.9649** |
+| **DenseNet121** | **0.8833 / 0.8830 / 0.9634** | **0.8148 / 0.6925 / 0.9560** |
 
 ---
 
-## Running Experiments
+## Reproducing the Experiments
 
-Run a single experiment:
-```bash
-python main.py --config configs/yusuf_basli_malignant_benign_convnext_tiny.json
-```
-
-Run all experiments for a student:
-```bash
-python scripts/run_experiments.py --prefix yusuf_basli
-```
-
-Each run writes:
-- `results/<experiment_name>/metrics.json`
-- `results/<experiment_name>/classification_report.txt`
-- `results/<experiment_name>/training_curves.png`
-- `results/<experiment_name>/confusion_matrix.png`
+1. Download datasets:
+   ```bash
+   python scripts/download_datasets.py --dataset all
+   ```
+2. Run EDA and leakage verification:
+   ```bash
+   python scripts/eda.py
+   ```
+3. Run all 4 experiments:
+   ```bash
+   python scripts/run_experiments.py --prefix yusuf_basli
+   ```
+4. Generate before-vs-after fine-tuning baseline and comparison charts:
+   ```bash
+   python scripts/summarize_results.py
+   ```
 
 ---
 

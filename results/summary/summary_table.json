@@ -1,0 +1,118 @@
+[
+  {
+    "experiment_name": "yusuf_basli_malignant_benign_convnext_tiny",
+    "dataset_name": "Skin Cancer Malignant vs. Benign (ISIC)",
+    "model_name": "convnext_tiny",
+    "parameters": 27821666,
+    "training_time_sec": 253.58,
+    "before_training_test": {
+      "accuracy": 0.6167,
+      "macro_f1": 0.5983,
+      "roc_auc": 0.6459
+    },
+    "after_epoch1_val": {
+      "accuracy": 0.8939,
+      "macro_f1": 0.8931
+    },
+    "after_training_test": {
+      "accuracy": 0.9015,
+      "macro_f1": 0.9006,
+      "weighted_f1": 0.9015,
+      "macro_precision": 0.901,
+      "macro_recall": 0.9003,
+      "roc_auc": 0.9761
+    },
+    "gain": {
+      "accuracy": 0.2848,
+      "macro_f1": 0.3023,
+      "roc_auc": 0.3302
+    }
+  },
+  {
+    "experiment_name": "yusuf_basli_malignant_benign_densenet121",
+    "dataset_name": "Skin Cancer Malignant vs. Benign (ISIC)",
+    "model_name": "densenet121",
+    "parameters": 6955906,
+    "training_time_sec": 119.12,
+    "before_training_test": {
+      "accuracy": 0.4606,
+      "macro_f1": 0.3768,
+      "roc_auc": 0.507
+    },
+    "after_epoch1_val": {
+      "accuracy": 0.8838,
+      "macro_f1": 0.8836
+    },
+    "after_training_test": {
+      "accuracy": 0.8833,
+      "macro_f1": 0.883,
+      "weighted_f1": 0.8836,
+      "macro_precision": 0.8825,
+      "macro_recall": 0.8856,
+      "roc_auc": 0.9634
+    },
+    "gain": {
+      "accuracy": 0.4227,
+      "macro_f1": 0.5062,
+      "roc_auc": 0.4564
+    }
+  },
+  {
+    "experiment_name": "yusuf_basli_ham10000_convnext_tiny",
+    "dataset_name": "HAM10000",
+    "model_name": "convnext_tiny",
+    "parameters": 27825511,
+    "training_time_sec": 686.4,
+    "before_training_test": {
+      "accuracy": 0.0901,
+      "macro_f1": 0.0708,
+      "roc_auc": 0.5056
+    },
+    "after_epoch1_val": {
+      "accuracy": 0.7303,
+      "macro_f1": 0.6537
+    },
+    "after_training_test": {
+      "accuracy": 0.8386,
+      "macro_f1": 0.695,
+      "weighted_f1": 0.8368,
+      "macro_precision": 0.7194,
+      "macro_recall": 0.6815,
+      "roc_auc": 0.9649
+    },
+    "gain": {
+      "accuracy": 0.7485,
+      "macro_f1": 0.6242,
+      "roc_auc": 0.4593
+    }
+  },
+  {
+    "experiment_name": "yusuf_basli_ham10000_densenet121",
+    "dataset_name": "HAM10000",
+    "model_name": "densenet121",
+    "parameters": 6961031,
+    "training_time_sec": 692.5,
+    "before_training_test": {
+      "accuracy": 0.0335,
+      "macro_f1": 0.034,
+      "roc_auc": 0.5489
+    },
+    "after_epoch1_val": {
+      "accuracy": 0.6268,
+      "macro_f1": 0.4836
+    },
+    "after_training_test": {
+      "accuracy": 0.8148,
+      "macro_f1": 0.6925,
+      "weighted_f1": 0.8174,
+      "macro_precision": 0.7246,
+      "macro_recall": 0.6859,
+      "roc_auc": 0.956
+    },
+    "gain": {
+      "accuracy": 0.7813,
+      "macro_f1": 0.6585,
+      "roc_auc": 0.4071
+    }
+  }
+]
