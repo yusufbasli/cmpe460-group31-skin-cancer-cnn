@@ -1,0 +1,117 @@
+{
+  "Skin Cancer Malignant vs. Benign (ISIC)": {
+    "dataset_type": "imagefolder",
+    "num_classes": 2,
+    "class_names": [
+      "benign",
+      "malignant"
+    ],
+    "total_images": 3297,
+    "split_sizes": {
+      "train": 2241,
+      "val": 396,
+      "test": 660
+    },
+    "counts_total": {
+      "benign": 1800,
+      "malignant": 1497
+    },
+    "counts_train": {
+      "benign": 1224,
+      "malignant": 1017
+    },
+    "counts_val": {
+      "benign": 216,
+      "malignant": 180
+    },
+    "counts_test": {
+      "benign": 360,
+      "malignant": 300
+    },
+    "imbalance_ratio": 1.2,
+    "class_weights": {
+      "benign": 0.9154,
+      "malignant": 1.1018
+    },
+    "sample_original_wh": [
+      224,
+      224
+    ],
+    "lesion_leakage_overlap": null
+  },
+  "HAM10000": {
+    "dataset_type": "ham10000",
+    "num_classes": 7,
+    "class_names": [
+      "akiec",
+      "bcc",
+      "bkl",
+      "df",
+      "mel",
+      "nv",
+      "vasc"
+    ],
+    "total_images": 10015,
+    "split_sizes": {
+      "train": 7153,
+      "val": 1431,
+      "test": 1431
+    },
+    "counts_total": {
+      "akiec": 327,
+      "bcc": 514,
+      "bkl": 1099,
+      "df": 115,
+      "mel": 1113,
+      "nv": 6705,
+      "vasc": 142
+    },
+    "counts_train": {
+      "akiec": 234,
+      "bcc": 366,
+      "bkl": 785,
+      "df": 82,
+      "mel": 795,
+      "nv": 4789,
+      "vasc": 102
+    },
+    "counts_val": {
+      "akiec": 47,
+      "bcc": 74,
+      "bkl": 157,
+      "df": 16,
+      "mel": 159,
+      "nv": 958,
+      "vasc": 20
+    },
+    "counts_test": {
+      "akiec": 46,
+      "bcc": 74,
+      "bkl": 157,
+      "df": 17,
+      "mel": 159,
+      "nv": 958,
+      "vasc": 20
+    },
+    "imbalance_ratio": 58.3,
+    "class_weights": {
+      "akiec": 4.3669,
+      "bcc": 2.792,
+      "bkl": 1.3017,
+      "df": 12.4617,
+      "mel": 1.2854,
+      "nv": 0.2134,
+      "vasc": 10.0182
+    },
+    "sample_original_wh": [
+      600,
+      450
+    ],
+    "lesion_leakage_overlap": {
+      "train_val_overlap": 0,
+      "train_test_overlap": 0,
+      "val_test_overlap": 0,
+      "unique_lesions_total": 7470
+    }
+  }
+}
