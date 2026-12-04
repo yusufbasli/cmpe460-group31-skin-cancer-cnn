@@ -93,12 +93,10 @@ class DatasetManager:
             train_df, val_df, test_df, class_names = self._load_ham10000()
         elif dataset_type == "imagefolder":
             train_df, val_df, test_df, class_names = self._load_imagefolder()
-        elif dataset_type == "csv":
-            train_df, val_df, test_df, class_names = self._load_csv()
         else:
             raise ValueError(
                 f"Unsupported dataset_type '{self.config.dataset_type}'. "
-                "Supported types: 'ham10000', 'imagefolder', 'csv'."
+                "Supported types: 'ham10000', 'imagefolder'."
             )
 
         self.class_names = class_names
@@ -240,52 +238,6 @@ class DatasetManager:
         # Single folder of class subdirectories
         full_df, class_names = self._scan_class_folders(root)
         train_df, val_df, test_df = self._stratified_three_way_split(full_df)
-        return train_df, val_df, test_df, class_names
-
-    def _load_csv(
-        self,
-    ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, List[str]]:
-        """Generic CSV loader supporting ISIC 2019, PAD-UFES-20, and similar metadata formats."""
-        if not self.config.csv_file or not self.config.image_col:
-            raise ValueError(
-                "For dataset_type='csv', 'csv_file' and 'image_col' must be set in config."
-            )
-        csv_path = self.data_dir / self.config.csv_file
-        if not csv_path.exists():
-            matches = list(self.data_dir.rglob(self.config.csv_file))
-            if not matches:
-                raise FileNotFoundError(f"CSV file '{self.config.csv_file}' not found in {self.data_dir}")
-            csv_path = matches[0]
-
-        df = pd.read_csv(csv_path)
-        img_index = self._index_images(self.data_dir)
-
-        def resolve_path(val: str) -> str:
-            key = str(val).strip()
-            if key in img_index:
-                return img_index[key]
-            stem = Path(key).stem
-            return img_index.get(stem, "")
-
-        df["path"] = df[self.config.image_col].map(resolve_path)
-        df = df[df["path"] != ""].reset_index(drop=True)
-
-        if self.config.label_col and self.config.label_col in df.columns:
-            class_names = sorted(df[self.config.label_col].astype(str).unique().tolist())
-            label_map = {name: idx for idx, name in enumerate(class_names)}
-            df["label"] = df[self.config.label_col].astype(str).map(label_map).astype(int)
-        else:
-            # Handle one-hot encoded ground truth CSVs (e.g., ISIC_2019_Training_GroundTruth.csv)
-            candidate_cols = [
-                c for c in df.columns if c not in {self.config.image_col, "path", "UNK"}
-            ]
-            numeric_cols = [c for c in candidate_cols if pd.api.types.is_numeric_dtype(df[c])]
-            if not numeric_cols:
-                raise ValueError("Could not infer class columns from CSV; specify 'label_col'.")
-            class_names = numeric_cols
-            df["label"] = np.argmax(df[class_names].values, axis=1).astype(int)
-
-        train_df, val_df, test_df = self._stratified_three_way_split(df)
         return train_df, val_df, test_df, class_names
 
     @staticmethod

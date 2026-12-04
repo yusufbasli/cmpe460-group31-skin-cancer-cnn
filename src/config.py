@@ -3,7 +3,6 @@
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -13,9 +12,9 @@ class ExperimentConfig:
     experiment_name: str
     student_name: str
     dataset_name: str
-    dataset_type: str  # "ham10000", "imagefolder", or "csv"
+    dataset_type: str  # "ham10000" or "imagefolder"
     data_dir: str
-    model_name: str  # e.g., "resnet50", "densenet121", "vgg16", "mobilenet_v2", "efficientnet_b0", "convnext_tiny", "inception_v3"
+    model_name: str  # "resnet50" or "densenet121"
     num_classes: int = 2
     image_size: int = 224
     batch_size: int = 32
@@ -34,11 +33,6 @@ class ExperimentConfig:
     seed: int = 42
     output_dir: str = "results"
     checkpoint_dir: str = "checkpoints"
-    # Optional CSV-specific fields (for ISIC 2019, PAD-UFES-20, etc.)
-    csv_file: Optional[str] = None
-    image_col: Optional[str] = None
-    label_col: Optional[str] = None
-    image_ext: str = ".jpg"
 
     @classmethod
     def from_json(cls, path: str | Path) -> "ExperimentConfig":

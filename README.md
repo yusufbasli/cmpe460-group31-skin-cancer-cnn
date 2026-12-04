@@ -16,8 +16,8 @@
 ├── requirements.txt         # Python dependencies
 ├── src/
 │   ├── config.py            # ExperimentConfig dataclass (JSON load/save)
-│   ├── dataset.py           # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder, CSV)
-│   ├── models.py            # SkinCancerModelFactory (7 pretrained CNN architectures)
+│   ├── dataset.py           # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder)
+│   ├── models.py            # SkinCancerModelFactory (ResNet50, DenseNet121)
 │   ├── trainer.py           # Trainer (AMP, AdamW, CosineAnnealingLR, weighted loss, early stopping)
 │   ├── evaluator.py         # Evaluator (Accuracy, Macro/Weighted F1, ROC-AUC, plots)
 │   └── utils.py             # Reproducibility, device selection, logging
@@ -37,27 +37,14 @@
 pip install -r requirements.txt
 ```
 
-*(For NVIDIA CUDA GPUs, install the matching CUDA build of PyTorch from pytorch.org.)*
-
 ---
 
-## Datasets & Models Assignment
+## Yusuf Baslı's Experiments (`122200109`)
 
-### Yusuf Baslı (`122200109`)
 - **Datasets:**
   1. [Skin Cancer MNIST: HAM10000](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) -> extract to `data/ham10000/`
   2. [Skin Cancer: Malignant vs. Benign](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) -> extract to `data/malignant_vs_benign/`
 - **Models:** `resnet50`, `densenet121`
-
-### Teammates (Yusuf Selim & Ulaş Ekici)
-Add your own 4 config files under `configs/` (e.g., `ulas_<dataset>_<model>.json`, `yusuf_selim_<dataset>_<model>.json`).  
-Supported `dataset_type` values in `src/dataset.py`:
-- `"ham10000"`: HAM10000 metadata + lesion-level stratified group split
-- `"imagefolder"`: Class subdirectories or `train/` + `test/` folders (e.g., Malignant vs. Benign, Melanoma 10k, DermNet, ISIC 9-class)
-- `"csv"`: Any CSV metadata dataset (e.g., PAD-UFES-20, ISIC 2019 one-hot or single-label CSV)
-
-Supported `model_name` values in `src/models.py`:  
-`resnet50`, `densenet121`, `vgg16`, `mobilenet_v2`, `efficientnet_b0`, `convnext_tiny`, `inception_v3`
 
 ---
 
@@ -83,6 +70,6 @@ Each run writes:
 
 ## Team Git Workflow
 1. Create your own branch: `git checkout -b feat/<your-name>`
-2. Add your configs under `configs/` and experiment summaries under `results/`
+2. Add your own dataset loader, models, and configs in your branch
 3. Never commit `data/` or `checkpoints/`
 4. Push your branch and open a Pull Request into `main`
