@@ -12,7 +12,7 @@ class ExperimentConfig:
     experiment_name: str
     student_name: str
     dataset_name: str
-    dataset_type: str  # "ham10000" or "imagefolder"
+    dataset_type: str  # "pad_ufes_20" or "imagefolder"
     data_dir: str
     model_name: str  # "convnext_tiny" or "densenet121"
     num_classes: int = 2

@@ -28,8 +28,8 @@ class ResultsSummarizer:
     EXPERIMENTS = [
         ("configs/yusuf_basli_malignant_benign_convnext_tiny.json", "results/yusuf_basli_malignant_benign_convnext_tiny/metrics.json"),
         ("configs/yusuf_basli_malignant_benign_densenet121.json", "results/yusuf_basli_malignant_benign_densenet121/metrics.json"),
-        ("configs/yusuf_basli_ham10000_convnext_tiny.json", "results/yusuf_basli_ham10000_convnext_tiny/metrics.json"),
-        ("configs/yusuf_basli_ham10000_densenet121.json", "results/yusuf_basli_ham10000_densenet121/metrics.json"),
+        ("configs/yusuf_basli_pad_ufes_20_convnext_tiny.json", "results/yusuf_basli_pad_ufes_20_convnext_tiny/metrics.json"),
+        ("configs/yusuf_basli_pad_ufes_20_densenet121.json", "results/yusuf_basli_pad_ufes_20_densenet121/metrics.json"),
     ]
 
     def __init__(self, out_dir: Path) -> None:
@@ -81,7 +81,7 @@ class ResultsSummarizer:
 
     def run(self) -> List[Dict[str, object]]:
         rows: List[Dict[str, object]] = []
-        ham_reports: Dict[str, Dict[str, object]] = {}
+        pad_reports: Dict[str, Dict[str, object]] = {}
 
         for cfg_rel, metrics_rel in self.EXPERIMENTS:
             cfg = ExperimentConfig.from_json(PROJECT_ROOT / cfg_rel)
@@ -120,14 +120,14 @@ class ResultsSummarizer:
             }
             rows.append(row)
 
-            if trained["dataset_name"] == "HAM10000":
-                ham_reports[trained["model_name"]] = trained["per_class_report"]
+            if trained["dataset_name"] == "PAD-UFES-20":
+                pad_reports[trained["model_name"]] = trained["per_class_report"]
 
         with open(self.out_dir / "summary_table.json", "w", encoding="utf-8") as f:
             json.dump(rows, f, indent=2)
 
         self._write_markdown_summary(rows)
-        self._plot_model_comparison(rows, ham_reports)
+        self._plot_model_comparison(rows, pad_reports)
         self._plot_before_vs_after(rows)
         return rows
 
@@ -153,18 +153,17 @@ class ResultsSummarizer:
         (self.out_dir / "summary_table.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     def _plot_model_comparison(
-        self, rows: List[Dict[str, object]], ham_reports: Dict[str, Dict[str, object]]
+        self, rows: List[Dict[str, object]], pad_reports: Dict[str, Dict[str, object]]
     ) -> None:
         fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.8))
 
-        # Left panel: Overall metrics on both datasets
         labels = [
             "Binary\nAccuracy",
             "Binary\nMacro F1",
             "Binary\nROC-AUC",
-            "HAM10000\nAccuracy",
-            "HAM10000\nMacro F1",
-            "HAM10000\nROC-AUC",
+            "PAD-UFES-20\nAccuracy",
+            "PAD-UFES-20\nMacro F1",
+            "PAD-UFES-20\nROC-AUC",
         ]
         by_key = {(r["dataset_name"], r["model_name"]): r["after_training_test"] for r in rows}
         bin_name = "Skin Cancer Malignant vs. Benign (ISIC)"
@@ -172,17 +171,17 @@ class ResultsSummarizer:
             by_key[(bin_name, "convnext_tiny")]["accuracy"],
             by_key[(bin_name, "convnext_tiny")]["macro_f1"],
             by_key[(bin_name, "convnext_tiny")]["roc_auc"],
-            by_key[("HAM10000", "convnext_tiny")]["accuracy"],
-            by_key[("HAM10000", "convnext_tiny")]["macro_f1"],
-            by_key[("HAM10000", "convnext_tiny")]["roc_auc"],
+            by_key[("PAD-UFES-20", "convnext_tiny")]["accuracy"],
+            by_key[("PAD-UFES-20", "convnext_tiny")]["macro_f1"],
+            by_key[("PAD-UFES-20", "convnext_tiny")]["roc_auc"],
         ]
         dense_vals = [
             by_key[(bin_name, "densenet121")]["accuracy"],
             by_key[(bin_name, "densenet121")]["macro_f1"],
             by_key[(bin_name, "densenet121")]["roc_auc"],
-            by_key[("HAM10000", "densenet121")]["accuracy"],
-            by_key[("HAM10000", "densenet121")]["macro_f1"],
-            by_key[("HAM10000", "densenet121")]["roc_auc"],
+            by_key[("PAD-UFES-20", "densenet121")]["accuracy"],
+            by_key[("PAD-UFES-20", "densenet121")]["macro_f1"],
+            by_key[("PAD-UFES-20", "densenet121")]["roc_auc"],
         ]
 
         x = np.arange(len(labels))
@@ -191,7 +190,7 @@ class ResultsSummarizer:
         b2 = axes[0].bar(x + w / 2, dense_vals, w, label="DenseNet121 (6.96M)", color="#dd6b20")
         axes[0].set_xticks(x)
         axes[0].set_xticklabels(labels, fontsize=8.5)
-        axes[0].set_ylim(0.55, 1.12)
+        axes[0].set_ylim(0.40, 1.12)
         axes[0].set_ylabel("Score")
         axes[0].set_title("Test Performance Across Both Datasets", fontweight="bold")
         axes[0].legend(loc="upper center", ncol=2, frameon=True)
@@ -201,37 +200,37 @@ class ResultsSummarizer:
                 v = bar.get_height()
                 axes[0].text(
                     bar.get_x() + bar.get_width() / 2,
-                    v + 0.008,
+                    v + 0.012,
                     f"{v:.3f}",
                     ha="center",
                     va="bottom",
                     fontsize=7.5,
                 )
 
-        # Right panel: Per-class F1 on HAM10000
-        classes = ["df", "vasc", "akiec", "bcc", "bkl", "mel", "nv"]
-        c_f1 = [ham_reports["convnext_tiny"][c]["f1-score"] for c in classes]
-        d_f1 = [ham_reports["densenet121"][c]["f1-score"] for c in classes]
+        # Right panel: Per-class F1 on PAD-UFES-20 (rarest -> most frequent)
+        classes = ["MEL", "SCC", "SEK", "NEV", "ACK", "BCC"]
+        c_f1 = [pad_reports["convnext_tiny"][c]["f1-score"] for c in classes]
+        d_f1 = [pad_reports["densenet121"][c]["f1-score"] for c in classes]
         x2 = np.arange(len(classes))
         b3 = axes[1].bar(x2 - w / 2, c_f1, w, label="ConvNeXt-Tiny", color="#2b6cb0")
         b4 = axes[1].bar(x2 + w / 2, d_f1, w, label="DenseNet121", color="#dd6b20")
         axes[1].set_xticks(x2)
         axes[1].set_xticklabels(classes, fontsize=9)
-        axes[1].set_ylim(0.35, 1.05)
+        axes[1].set_ylim(0.0, 1.08)
         axes[1].set_ylabel("F1-Score")
-        axes[1].set_title("HAM10000 Per-Class F1 (Rarest → Most Frequent)", fontweight="bold")
-        axes[1].legend(loc="upper left")
+        axes[1].set_title("PAD-UFES-20 Per-Class F1 (Rarest → Most Frequent)", fontweight="bold")
+        axes[1].legend(loc="upper left", frameon=True)
         axes[1].grid(axis="y", alpha=0.3)
         for bars in (b3, b4):
             for bar in bars:
                 v = bar.get_height()
                 axes[1].text(
                     bar.get_x() + bar.get_width() / 2,
-                    v + 0.01,
+                    v + 0.015,
                     f"{v:.2f}",
                     ha="center",
                     va="bottom",
-                    fontsize=7.5,
+                    fontsize=8,
                 )
 
         plt.tight_layout()
@@ -243,8 +242,8 @@ class ResultsSummarizer:
         short_labels = [
             "Binary\nConvNeXt-Tiny",
             "Binary\nDenseNet121",
-            "HAM10000\nConvNeXt-Tiny",
-            "HAM10000\nDenseNet121",
+            "PAD-UFES-20\nConvNeXt-Tiny",
+            "PAD-UFES-20\nDenseNet121",
         ]
         x = np.arange(len(rows))
         w = 0.35

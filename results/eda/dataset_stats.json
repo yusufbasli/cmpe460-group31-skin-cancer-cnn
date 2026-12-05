@@ -37,81 +37,75 @@
       224,
       224
     ],
-    "lesion_leakage_overlap": null
+    "patient_leakage_overlap": null
   },
-  "HAM10000": {
-    "dataset_type": "ham10000",
-    "num_classes": 7,
+  "PAD-UFES-20": {
+    "dataset_type": "pad_ufes_20",
+    "num_classes": 6,
     "class_names": [
-      "akiec",
-      "bcc",
-      "bkl",
-      "df",
-      "mel",
-      "nv",
-      "vasc"
+      "ACK",
+      "BCC",
+      "MEL",
+      "NEV",
+      "SCC",
+      "SEK"
     ],
-    "total_images": 10015,
+    "total_images": 2298,
     "split_sizes": {
-      "train": 7153,
-      "val": 1431,
-      "test": 1431
+      "train": 1640,
+      "val": 329,
+      "test": 329
     },
     "counts_total": {
-      "akiec": 327,
-      "bcc": 514,
-      "bkl": 1099,
-      "df": 115,
-      "mel": 1113,
-      "nv": 6705,
-      "vasc": 142
+      "ACK": 730,
+      "BCC": 845,
+      "MEL": 52,
+      "NEV": 244,
+      "SCC": 192,
+      "SEK": 235
     },
     "counts_train": {
-      "akiec": 234,
-      "bcc": 366,
-      "bkl": 785,
-      "df": 82,
-      "mel": 795,
-      "nv": 4789,
-      "vasc": 102
+      "ACK": 522,
+      "BCC": 603,
+      "MEL": 37,
+      "NEV": 174,
+      "SCC": 136,
+      "SEK": 168
     },
     "counts_val": {
-      "akiec": 47,
-      "bcc": 74,
-      "bkl": 157,
-      "df": 16,
-      "mel": 159,
-      "nv": 958,
-      "vasc": 20
+      "ACK": 104,
+      "BCC": 121,
+      "MEL": 8,
+      "NEV": 35,
+      "SCC": 28,
+      "SEK": 33
     },
     "counts_test": {
-      "akiec": 46,
-      "bcc": 74,
-      "bkl": 157,
-      "df": 17,
-      "mel": 159,
-      "nv": 958,
-      "vasc": 20
+      "ACK": 104,
+      "BCC": 121,
+      "MEL": 7,
+      "NEV": 35,
+      "SCC": 28,
+      "SEK": 34
     },
-    "imbalance_ratio": 58.3,
+    "imbalance_ratio": 16.25,
     "class_weights": {
-      "akiec": 4.3669,
-      "bcc": 2.792,
-      "bkl": 1.3017,
-      "df": 12.4617,
-      "mel": 1.2854,
-      "nv": 0.2134,
-      "vasc": 10.0182
+      "ACK": 0.5236,
+      "BCC": 0.4533,
+      "MEL": 7.3874,
+      "NEV": 1.5709,
+      "SCC": 2.0098,
+      "SEK": 1.627
     },
     "sample_original_wh": [
-      600,
-      450
+      1325,
+      1325
     ],
-    "lesion_leakage_overlap": {
+    "patient_leakage_overlap": {
       "train_val_overlap": 0,
       "train_test_overlap": 0,
       "val_test_overlap": 0,
-      "unique_lesions_total": 7470
+      "unique_patients_total": 1373
     }
   }
 }

@@ -16,7 +16,7 @@
 ├── requirements.txt             # Python dependencies
 ├── src/
 │   ├── config.py                # ExperimentConfig dataclass (JSON load/save)
-│   ├── dataset.py               # SkinLesionDataset & DatasetManager (HAM10000, ImageFolder)
+│   ├── dataset.py               # SkinLesionDataset & DatasetManager (PAD-UFES-20, ImageFolder)
 │   ├── models.py                # SkinCancerModelFactory (ConvNeXt-Tiny, DenseNet121)
 │   ├── trainer.py               # Trainer (AMP, AdamW, CosineAnnealingLR, weighted loss, early stopping)
 │   ├── evaluator.py             # Evaluator (Accuracy, Macro/Weighted F1, ROC-AUC, plots)
@@ -45,16 +45,16 @@ pip install -r requirements.txt
 ## Yusuf Baslı's Experiments (`122200109`)
 
 - **Datasets:**
-  1. [Skin Cancer: Malignant vs. Benign (ISIC)](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) — 3,297 images, 2 classes (`benign`, `malignant`), 1.20:1 ratio
-  2. [Skin Cancer MNIST: HAM10000](https://www.kaggle.com/datasets/kmader/skin-cancer-mnist-ham10000) — 10,015 images (7,470 unique lesions), 7 classes, 58.3:1 imbalance ratio, lesion-level `StratifiedGroupKFold` split (0 lesion overlap across train/val/test)
+  1. [Skin Cancer: Malignant vs. Benign (ISIC)](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) — 3,297 dermoscopy images, 2 classes (`benign`, `malignant`), 1.20:1 ratio
+  2. [PAD-UFES-20](https://www.kaggle.com/datasets/mahdavi1202/skin-cancer) — 2,298 clinical smartphone images (1,373 unique patients), 6 classes (`ACK`, `BCC`, `MEL`, `NEV`, `SCC`, `SEK`), 16.25:1 imbalance ratio, patient-level `StratifiedGroupKFold` split (0 patient overlap across train/val/test)
 - **Models:** `convnext_tiny` (27.8M params), `densenet121` (6.96M params)
 
 ### Final Test Results
 
-| Model | Malignant vs. Benign (Acc / Macro F1 / ROC-AUC) | HAM10000 (Acc / Macro F1 / ROC-AUC) |
+| Model | Malignant vs. Benign (Acc / Macro F1 / ROC-AUC) | PAD-UFES-20 (Acc / Macro F1 / ROC-AUC) |
 | :--- | :---: | :---: |
-| **ConvNeXt-Tiny** | **0.9015 / 0.9006 / 0.9761** | **0.8386 / 0.6950 / 0.9649** |
-| **DenseNet121** | **0.8833 / 0.8830 / 0.9634** | **0.8148 / 0.6925 / 0.9560** |
+| **ConvNeXt-Tiny** | **0.9015 / 0.9006 / 0.9761** | **0.7751 / 0.7366 / 0.9403** |
+| **DenseNet121** | **0.8833 / 0.8830 / 0.9634** | **0.7112 / 0.6517 / 0.9291** |
 
 ---
 
@@ -64,7 +64,7 @@ pip install -r requirements.txt
    ```bash
    python scripts/download_datasets.py --dataset all
    ```
-2. Run EDA and leakage verification:
+2. Run EDA and patient-leakage verification:
    ```bash
    python scripts/eda.py
    ```
@@ -76,11 +76,3 @@ pip install -r requirements.txt
    ```bash
    python scripts/summarize_results.py
    ```
-
----
-
-## Team Git Workflow
-1. Create your own branch: `git checkout -b feat/<your-name>`
-2. Add your own dataset loader, models, and configs in your branch
-3. Never commit `data/` or `checkpoints/`
-4. Push your branch and open a Pull Request into `main`

@@ -58,61 +58,61 @@
     }
   },
   {
-    "experiment_name": "yusuf_basli_ham10000_convnext_tiny",
-    "dataset_name": "HAM10000",
+    "experiment_name": "yusuf_basli_pad_ufes_20_convnext_tiny",
+    "dataset_name": "PAD-UFES-20",
     "model_name": "convnext_tiny",
-    "parameters": 27825511,
-    "training_time_sec": 686.4,
+    "parameters": 27824742,
+    "training_time_sec": 340.26,
     "before_training_test": {
-      "accuracy": 0.0901,
-      "macro_f1": 0.0708,
-      "roc_auc": 0.5056
+      "accuracy": 0.2614,
+      "macro_f1": 0.2019,
+      "roc_auc": 0.5813
     },
     "after_epoch1_val": {
-      "accuracy": 0.7303,
-      "macro_f1": 0.6537
+      "accuracy": 0.5684,
+      "macro_f1": 0.5169
     },
     "after_training_test": {
-      "accuracy": 0.8386,
-      "macro_f1": 0.695,
-      "weighted_f1": 0.8368,
-      "macro_precision": 0.7194,
-      "macro_recall": 0.6815,
-      "roc_auc": 0.9649
+      "accuracy": 0.7751,
+      "macro_f1": 0.7366,
+      "weighted_f1": 0.7716,
+      "macro_precision": 0.7221,
+      "macro_recall": 0.7614,
+      "roc_auc": 0.9403
     },
     "gain": {
-      "accuracy": 0.7485,
-      "macro_f1": 0.6242,
-      "roc_auc": 0.4593
+      "accuracy": 0.5137,
+      "macro_f1": 0.5347,
+      "roc_auc": 0.359
     }
   },
   {
-    "experiment_name": "yusuf_basli_ham10000_densenet121",
-    "dataset_name": "HAM10000",
+    "experiment_name": "yusuf_basli_pad_ufes_20_densenet121",
+    "dataset_name": "PAD-UFES-20",
     "model_name": "densenet121",
-    "parameters": 6961031,
-    "training_time_sec": 692.5,
+    "parameters": 6960006,
+    "training_time_sec": 359.35,
     "before_training_test": {
-      "accuracy": 0.0335,
-      "macro_f1": 0.034,
-      "roc_auc": 0.5489
+      "accuracy": 0.3313,
+      "macro_f1": 0.1498,
+      "roc_auc": 0.582
     },
     "after_epoch1_val": {
-      "accuracy": 0.6268,
-      "macro_f1": 0.4836
+      "accuracy": 0.5927,
+      "macro_f1": 0.5311
     },
     "after_training_test": {
-      "accuracy": 0.8148,
-      "macro_f1": 0.6925,
-      "weighted_f1": 0.8174,
-      "macro_precision": 0.7246,
-      "macro_recall": 0.6859,
-      "roc_auc": 0.956
+      "accuracy": 0.7112,
+      "macro_f1": 0.6517,
+      "weighted_f1": 0.7138,
+      "macro_precision": 0.6691,
+      "macro_recall": 0.6601,
+      "roc_auc": 0.9291
     },
     "gain": {
-      "accuracy": 0.7813,
-      "macro_f1": 0.6585,
-      "roc_auc": 0.4071
+      "accuracy": 0.3799,
+      "macro_f1": 0.5019,
+      "roc_auc": 0.3471
     }
   }
 ]

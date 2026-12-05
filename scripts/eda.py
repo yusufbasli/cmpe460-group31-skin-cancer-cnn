@@ -1,4 +1,4 @@
-"""Exploratory Data Analysis (EDA) script for HAM10000 and Malignant vs. Benign."""
+"""Exploratory Data Analysis (EDA) script for Malignant vs. Benign and PAD-UFES-20."""
 
 import json
 from pathlib import Path
@@ -8,7 +8,6 @@ from typing import Dict, List
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import numpy as np
 from PIL import Image
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -19,19 +18,9 @@ from src.config import ExperimentConfig
 from src.dataset import DatasetManager
 from src.utils import ensure_dir
 
-HAM10000_LABELS = {
-    "akiec": "Actinic Keratoses (akiec)",
-    "bcc": "Basal Cell Carcinoma (bcc)",
-    "bkl": "Benign Keratosis (bkl)",
-    "df": "Dermatofibroma (df)",
-    "mel": "Melanoma (mel)",
-    "nv": "Melanocytic Nevi (nv)",
-    "vasc": "Vascular Lesions (vasc)",
-}
-
 
 class DatasetExplorer:
-    """Computes split statistics, verifies zero leakage, and exports EDA figures."""
+    """Computes split statistics, verifies zero patient leakage, and exports EDA figures."""
 
     def __init__(self, out_dir: Path) -> None:
         self.out_dir = ensure_dir(out_dir)
@@ -42,17 +31,16 @@ class DatasetExplorer:
 
         for cfg_path in config_paths:
             cfg = ExperimentConfig.from_json(cfg_path)
-            cfg.num_workers = 0  # Fast inspection without spawning workers
+            cfg.num_workers = 0
             manager = DatasetManager(cfg)
 
-            if cfg.dataset_type == "ham10000":
-                train_df, val_df, test_df, class_names = manager._load_ham10000()
-                leakage = self._check_lesion_leakage(train_df, val_df, test_df)
+            if cfg.dataset_type == "pad_ufes_20":
+                train_df, val_df, test_df, class_names = manager._load_pad_ufes_20()
+                leakage = self._check_group_leakage(train_df, val_df, test_df, "patient_id")
             else:
                 train_df, val_df, test_df, class_names = manager._load_imagefolder()
                 leakage = None
 
-            # Also obtain balanced class weights from DatasetManager
             _, _, _, _, class_weights, split_sizes = manager.build_dataloaders()
 
             train_counts = self._counts_by_class(train_df["label"].tolist(), class_names)
@@ -66,7 +54,7 @@ class DatasetExplorer:
 
             sample_img_path = train_df["path"].iloc[0]
             with Image.open(sample_img_path) as im:
-                sample_size = list(im.size)  # [width, height]
+                sample_size = list(im.size)
 
             stats[cfg.dataset_name] = {
                 "dataset_type": cfg.dataset_type,
@@ -83,7 +71,7 @@ class DatasetExplorer:
                     c: round(float(w), 4) for c, w in zip(class_names, class_weights.tolist())
                 },
                 "sample_original_wh": sample_size,
-                "lesion_leakage_overlap": leakage,
+                "patient_leakage_overlap": leakage,
             }
             loaded_data.append((cfg.dataset_name, train_df, class_names, total_counts))
 
@@ -102,17 +90,17 @@ class DatasetExplorer:
         return counts
 
     @staticmethod
-    def _check_lesion_leakage(train_df, val_df, test_df) -> Dict[str, int]:
-        if "lesion_id" not in train_df.columns:
+    def _check_group_leakage(train_df, val_df, test_df, col: str) -> Dict[str, int]:
+        if col not in train_df.columns:
             return {"checked": 0}
-        tr = set(train_df["lesion_id"])
-        va = set(val_df["lesion_id"])
-        te = set(test_df["lesion_id"])
+        tr = set(train_df[col])
+        va = set(val_df[col])
+        te = set(test_df[col])
         return {
             "train_val_overlap": len(tr & va),
             "train_test_overlap": len(tr & te),
             "val_test_overlap": len(va & te),
-            "unique_lesions_total": len(tr | va | te),
+            "unique_patients_total": len(tr | va | te),
         }
 
     def _plot_class_distributions(self, loaded_data) -> None:
@@ -137,7 +125,7 @@ class DatasetExplorer:
                     f"{v}\n({pct:.1f}%)",
                     ha="center",
                     va="bottom",
-                    fontsize=8,
+                    fontsize=8.5,
                 )
             ax.set_ylim(0, max(vals) * 1.18)
 
@@ -159,7 +147,7 @@ class DatasetExplorer:
                 ax.axis("off")
             fig.suptitle(f"Sample Images — {name}", fontsize=11, fontweight="bold")
             plt.tight_layout()
-            slug = name.lower().replace(" ", "_").replace(".", "").replace("(", "").replace(")", "")
+            slug = name.lower().replace(" ", "_").replace(".", "").replace("(", "").replace(")", "").replace("-", "_")
             plt.savefig(self.out_dir / f"samples_{slug}.png", dpi=300, bbox_inches="tight")
             plt.close(fig)
 
@@ -168,7 +156,7 @@ def main() -> None:
     explorer = DatasetExplorer(PROJECT_ROOT / "results" / "eda")
     configs = [
         PROJECT_ROOT / "configs" / "yusuf_basli_malignant_benign_convnext_tiny.json",
-        PROJECT_ROOT / "configs" / "yusuf_basli_ham10000_convnext_tiny.json",
+        PROJECT_ROOT / "configs" / "yusuf_basli_pad_ufes_20_convnext_tiny.json",
     ]
     stats = explorer.inspect_all(configs)
     print(json.dumps(stats, indent=2))

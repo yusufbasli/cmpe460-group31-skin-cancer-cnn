@@ -89,14 +89,14 @@ class DatasetManager:
             )
 
         dataset_type = self.config.dataset_type.lower()
-        if dataset_type == "ham10000":
-            train_df, val_df, test_df, class_names = self._load_ham10000()
+        if dataset_type == "pad_ufes_20":
+            train_df, val_df, test_df, class_names = self._load_pad_ufes_20()
         elif dataset_type == "imagefolder":
             train_df, val_df, test_df, class_names = self._load_imagefolder()
         else:
             raise ValueError(
                 f"Unsupported dataset_type '{self.config.dataset_type}'. "
-                "Supported types: 'ham10000', 'imagefolder'."
+                "Supported types: 'pad_ufes_20', 'imagefolder'."
             )
 
         self.class_names = class_names
@@ -166,32 +166,34 @@ class DatasetManager:
                 index[p.name] = str(p)
         return index
 
-    def _load_ham10000(
+    def _load_pad_ufes_20(
         self,
     ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, List[str]]:
-        """Load HAM10000 using lesion-level stratified splitting to prevent data leakage."""
-        csv_candidates = list(self.data_dir.rglob("HAM10000_metadata.csv"))
+        """Load PAD-UFES-20 using patient-level stratified splitting to prevent data leakage."""
+        csv_candidates = list(self.data_dir.rglob("metadata.csv"))
         if not csv_candidates:
             raise FileNotFoundError(
-                f"HAM10000_metadata.csv not found under {self.data_dir.resolve()}"
+                f"metadata.csv not found under {self.data_dir.resolve()}"
             )
         df = pd.read_csv(csv_candidates[0])
         img_index = self._index_images(self.data_dir)
 
-        df["path"] = df["image_id"].map(lambda x: img_index.get(str(x), ""))
+        df["path"] = df["img_id"].map(
+            lambda x: img_index.get(str(x).strip(), img_index.get(Path(str(x)).stem, ""))
+        )
         df = df[df["path"] != ""].reset_index(drop=True)
         if df.empty:
             raise RuntimeError(
-                f"No HAM10000 image files matched image_id entries under {self.data_dir}"
+                f"No PAD-UFES-20 image files matched img_id entries under {self.data_dir}"
             )
 
-        class_names = sorted(df["dx"].unique().tolist())
+        class_names = sorted(df["diagnostic"].astype(str).unique().tolist())
         label_map = {name: idx for idx, name in enumerate(class_names)}
-        df["label"] = df["dx"].map(label_map).astype(int)
+        df["label"] = df["diagnostic"].astype(str).map(label_map).astype(int)
 
-        if "lesion_id" in df.columns:
+        if "patient_id" in df.columns:
             train_df, val_df, test_df = self._stratified_group_three_way_split(
-                df, label_col="label", group_col="lesion_id"
+                df, label_col="label", group_col="patient_id"
             )
         else:
             train_df, val_df, test_df = self._stratified_three_way_split(df)

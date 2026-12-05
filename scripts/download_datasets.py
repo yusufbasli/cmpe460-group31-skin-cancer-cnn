@@ -2,7 +2,6 @@
 
 import argparse
 from pathlib import Path
-import sys
 import zipfile
 
 import requests
@@ -15,9 +14,9 @@ DATASETS = {
         "slug": "fanconic/skin-cancer-malignant-vs-benign",
         "target_dir": PROJECT_ROOT / "data" / "malignant_vs_benign",
     },
-    "ham10000": {
-        "slug": "kmader/skin-cancer-mnist-ham10000",
-        "target_dir": PROJECT_ROOT / "data" / "ham10000",
+    "pad_ufes_20": {
+        "slug": "mahdavi1202/skin-cancer",
+        "target_dir": PROJECT_ROOT / "data" / "pad_ufes_20",
     },
 }
 
@@ -68,29 +67,8 @@ class DatasetDownloader:
         print(f"[EXTRACT] Extracting {zip_path} -> {target_dir}")
         with zipfile.ZipFile(zip_path, "r") as zf:
             members = zf.infolist()
-            # Skip redundant CSV pixel dumps and lowercase duplicate folders in HAM10000
-            filtered = [
-                m
-                for m in members
-                if not m.filename.lower().startswith("hmnist_")
-                and not m.filename.startswith("ham10000_images_part_")
-            ]
-            skipped_corrupt = []
-            for member in tqdm(filtered, desc=f"extract:{name}"):
-                try:
-                    zf.extract(member, target_dir)
-                except (zipfile.BadZipFile, Exception):
-                    # Fallback to lowercase duplicate entry if present in HAM10000 archive
-                    alt_name = member.filename.replace("HAM10000_images_part_", "ham10000_images_part_")
-                    try:
-                        data = zf.read(alt_name)
-                        out_path = target_dir / member.filename
-                        out_path.parent.mkdir(parents=True, exist_ok=True)
-                        out_path.write_bytes(data)
-                    except Exception:
-                        skipped_corrupt.append(member.filename)
-            if skipped_corrupt:
-                print(f"[WARN] Skipped {len(skipped_corrupt)} corrupt entries: {skipped_corrupt[:5]}")
+            for member in tqdm(members, desc=f"extract:{name}"):
+                zf.extract(member, target_dir)
 
         if not keep_zip and zip_path.exists():
             zip_path.unlink()
@@ -106,7 +84,7 @@ def main() -> None:
         "--dataset",
         type=str,
         default="all",
-        choices=["all", "malignant_vs_benign", "ham10000"],
+        choices=["all", "malignant_vs_benign", "pad_ufes_20"],
         help="Which dataset to download.",
     )
     parser.add_argument("--force", action="store_true", help="Re-download even if present.")
