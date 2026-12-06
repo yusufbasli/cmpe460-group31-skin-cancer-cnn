@@ -9,7 +9,7 @@ End-to-end, reproducible PyTorch classification pipeline comparing **ConvNeXt-Ti
 1. **Dermoscopy (Binary):** [Skin Cancer: Malignant vs. Benign (ISIC)](https://www.kaggle.com/datasets/fanconic/skin-cancer-malignant-vs-benign) — `3,297` images, `1.20:1` class ratio.
 2. **Clinical Smartphone Photos (6-Class):** [PAD-UFES-20](https://www.kaggle.com/datasets/mahdavi1202/skin-cancer) — `2,298` images from `1,373` unique patients, `16.25:1` class imbalance (`MEL` = `2.3%`).
 
-Developed by **Yusuf Baslı** (`122200109`) as part of **CMPE 460: Deep Learning — Group 31** (with Yusuf Selim `122200161` and Ulaş Ekici `123200146`) at İstanbul Bilgi University.
+Developed by **Yusuf Baslı** (Computer Engineering, İstanbul Bilgi University).
 
 ---
 
@@ -73,7 +73,7 @@ Developed by **Yusuf Baslı** (`122200109`) as part of **CMPE 460: Deep Learning
 ## Repository Structure
 
 ```text
-31_cmpe460_project/
+skin-cancer-detection-cnn/
 ├── main.py                        # CLI entry point (ExperimentRunner)
 ├── requirements.txt               # Python dependencies
 ├── LICENSE                        # MIT License
